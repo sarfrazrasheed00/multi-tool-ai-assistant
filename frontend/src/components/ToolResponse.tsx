@@ -1,6 +1,18 @@
-import { Bot, CheckCircle2, Wrench } from 'lucide-react'
+import {
+  Bot,
+  CheckCircle2,
+  Wrench,
+  AlertCircle
+} from 'lucide-react'
 
-function ToolResponse() {
+import type { QueryResponse } from '../types/assistant'
+
+type ToolResponseProps = {
+  result: QueryResponse
+}
+
+function ToolResponse({ result }: ToolResponseProps) {
+
   return (
     <section className="response-section">
 
@@ -9,17 +21,39 @@ function ToolResponse() {
         <p>View the executed tools and generated response.</p>
       </div>
 
+      <div className="submitted-query">
+        <strong>Your Query</strong>
+        <p>{result.query}</p>
+      </div>
+
       <div className="execution-details">
 
         <div className="executed-tools">
           <Wrench size={16} />
-          <span>Tool Used:</span>
-          <strong>Calculator</strong>
+
+          <span>Tools Used:</span>
+
+          <strong>
+            {result.toolsUsed.length > 0
+              ? result.toolsUsed.join(', ')
+              : 'None'}
+          </strong>
         </div>
 
-        <div className="execution-status">
-          <CheckCircle2 size={16} />
-          <span>Completed</span>
+        <div className={`execution-status status-${result.status}`}>
+
+          {result.status === 'success'
+            ? <CheckCircle2 size={16} />
+            : <AlertCircle size={16} />}
+
+          <span>
+            {result.status === 'success'
+              ? 'Completed'
+              : result.status === 'unsupported'
+                ? 'Unsupported Query'
+                : 'Failed'}
+          </span>
+
         </div>
 
       </div>
@@ -33,9 +67,7 @@ function ToolResponse() {
         <div className="response-text">
           <h3>Assistant Response</h3>
 
-          <p>
-            The result of multiplying 25 by 40 is 1,000.
-          </p>
+          <p>{result.response}</p>
         </div>
 
       </div>

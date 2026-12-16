@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import type { QueryResponse } from './types/assistant'
 import Header from './components/Header'
 import AvailableTools from './components/AvailableTools'
 import QueryForm from './components/QueryForm'
@@ -6,6 +8,49 @@ import Footer from './components/Footer'
 import './App.css'
 
 function App() {
+
+  const [query, setQuery] = useState('')
+  const [result, setResult] = useState<QueryResponse | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  async function handleSubmitQuery() {
+    if (!query.trim() || isLoading) {
+      return
+    }
+
+    setIsLoading(true)
+    setError('')
+    setResult(null)
+
+    try {
+      // Simulate API request delay
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+
+      const mockResponse: QueryResponse = {
+        query: query.trim(),
+        response: 'This is a sample response for frontend testing.',
+        toolsUsed: ['Calculator'],
+        status: 'success'
+      }
+
+      setResult(mockResponse)
+
+    } catch (err) {
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Something went wrong. Please try again.'
+      )
+
+    } finally {
+
+      setIsLoading(false)
+
+    }
+  }
+
   return (
     <div className="app">
 
@@ -13,9 +58,15 @@ function App() {
 
       <AvailableTools />
 
-      <QueryForm />
+      <QueryForm
+        query={query}
+        setQuery={setQuery}
+        onSubmit={handleSubmitQuery}
+        isLoading={isLoading}
+        error={error}
+      />
 
-      <ToolResponse />
+      {result && <ToolResponse result={result} />}
 
       <Footer />
 
