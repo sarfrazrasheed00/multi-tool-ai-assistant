@@ -1,5 +1,6 @@
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_groq import ChatGroq
+from app.tools.date_time import get_date_time
 from app.core.config import settings
 from app.tools.calculator import calculator
 
@@ -9,46 +10,72 @@ llm = ChatGroq(
     temperature=0
 )
 
-llm_with_tools = llm.bind_tools([calculator])
+tools = [calculator, get_date_time]
 
+tools_by_name = {tool.name: tool for tool in tools}
+
+llm_with_tools = llm.bind_tools(tools)
 
 def generate_response(query: str):
     response = llm.invoke(query)
 
     return response.content
-
 def generate_tool_response(query: str):
 
-    messages = [HumanMessage(content=query)]
-
-    response = llm_with_tools.invoke(messages)
-
-    if not response.tool_calls:
-        return {
-            "response": "Please ask a question related to the Calculator tool.",
-            "toolsUsed": [],
-            "status": "unsupported"
-        }
-
-    messages.append(response)
+    messages = [
+        SystemMessage(content=(
+            "You are a tool-based AI assistant. "
+            "You must use the calculator tool for every arithmetic calculation, "
+            "even if the calculation is very simple. "
+            "You must use the get_date_time tool for current date or time queries. "
+            "If a query requires multiple tools, execute all relevant tools. "
+            "Do not answer using your own knowledge when a relevant tool is available. "
+            "Generate the final response using the tool results."
+        )),
+        HumanMessage(content=query)
+    ]
 
     tools_used = []
 
-    for tool_call in response.tool_calls:
+    for _ in range(5):
 
-        if tool_call["name"] == "calculator":
+        response = llm_with_tools.invoke(messages)
 
-            tool_result = calculator.invoke(tool_call)
+        messages.append(response)
+
+        if not response.tool_calls:
+
+            if not tools_used:
+                return {
+                    "query": query,
+                    "response": "Available tools: Calculator, Date & Time.",
+                    "toolsUsed": [],
+                    "status": "unsupported"
+                }
+
+            return {
+                "query": query,
+                "response": response.content,
+                "toolsUsed": tools_used,
+                "status": "success"
+            }
+
+        for tool_call in response.tool_calls:
+
+            tool_name = tool_call["name"]
+
+            selected_tool = tools_by_name[tool_name]
+
+            tool_result = selected_tool.invoke(tool_call)
 
             messages.append(tool_result)
 
-            tools_used.append(tool_call["name"])
-
-    final_response = llm.invoke(messages)
+            if tool_name not in tools_used:
+                tools_used.append(tool_name)
 
     return {
         "query": query,
-        "response": final_response.content,
+        "response": "Maximum tool execution rounds reached.",
         "toolsUsed": tools_used,
-        "status": "success"
+        "status": "error"
     }
