@@ -38,5 +38,6 @@ def get_weather(city: str) -> dict:
         "country": location.get("country"),
         "temperature": weather_data["current"]["temperature_2m"],
         "humidity": weather_data["current"]["relative_humidity_2m"],
-        "wind_speed": weather_data["current"]["wind_speed_10m"]
+        "wind_speed": weather_data["current"]["wind_speed_10m"],
+        "source": "https://open-meteo.com/"
     }
