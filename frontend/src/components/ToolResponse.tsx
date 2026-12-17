@@ -5,6 +5,9 @@ import {
   AlertCircle
 } from 'lucide-react'
 
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+
 import type { QueryResponse } from '../types/assistant'
 
 type ToolResponseProps = {
@@ -67,7 +70,12 @@ function ToolResponse({ result }: ToolResponseProps) {
         <div className="response-text">
           <h3>Assistant Response</h3>
 
-          <p>{result.response}</p>
+          {/* <p>{result.response}</p> */}
+          <div className="markdown-response">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {result.response}
+            </ReactMarkdown>
+          </div>
         </div>
 
       </div>

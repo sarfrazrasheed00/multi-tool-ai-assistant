@@ -475,3 +475,58 @@
 .error-message svg {
   flex-shrink: 0;
 }
+
+.markdown-response {
+  line-height: 1.8;
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+}
+
+.markdown-response p {
+  margin: 8px 0;
+}
+
+.markdown-response h1,
+.markdown-response h2,
+.markdown-response h3 {
+  margin: 16px 0 8px;
+}
+
+.markdown-response ul,
+.markdown-response ol {
+  padding-left: 24px;
+  margin: 10px 0;
+}
+
+.markdown-response strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.markdown-response a {
+  color: #4f46e5;
+  text-decoration: underline;
+}
+
+.markdown-response table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+}
+
+.markdown-response th,
+.markdown-response td {
+  border: 1px solid #e2e8f0;
+  padding: 10px;
+  text-align: left;
+}
+
+.markdown-response th {
+  background: #eef2ff;
+}
+
+.markdown-response hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 20px 0;
+}

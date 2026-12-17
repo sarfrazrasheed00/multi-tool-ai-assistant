@@ -27,14 +27,33 @@ function App() {
       // Simulate API request delay
       await new Promise((resolve) => setTimeout(resolve, 2000))
 
-      const mockResponse: QueryResponse = {
-        query: query.trim(),
-        response: 'This is a sample response for frontend testing.',
-        toolsUsed: ['Calculator'],
-        status: 'success'
+      // const mockResponse: QueryResponse = {
+      //   query: query.trim(),
+      //   response: 'This is a sample response for frontend testing.',
+      //   toolsUsed: ['Calculator'],
+      //   status: 'success'
+      // }
+
+      // setResult(mockResponse)
+
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/query`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ query }),
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error('Unable to process your query.')
       }
 
-      setResult(mockResponse)
+      const data: QueryResponse = await response.json()
+
+      setResult(data)
 
     } catch (err) {
 
