@@ -4,6 +4,7 @@ from app.tools.date_time import get_date_time
 from app.tools.weather import get_weather
 from app.tools.calculator import calculator
 from app.tools.currency import convert_currency
+from app.tools.wikipedia import search_wikipedia
 from app.core.config import settings
 
 llm = ChatGroq(
@@ -12,7 +13,7 @@ llm = ChatGroq(
     temperature=0
 )
 
-tools = [calculator, get_date_time, get_weather, convert_currency]
+tools = [calculator, get_date_time, get_weather, convert_currency, search_wikipedia]
 
 tools_by_name = {tool.name: tool for tool in tools}
 
@@ -32,6 +33,8 @@ def generate_tool_response(query: str):
             "You must use the get_date_time tool for current date or time queries. "
             "You must use the get_weather tool for current weather queries. "
             "You must use the convert_currency tool for all currency conversions and exchange rate queries. "
+            "You must use the search_wikipedia tool for factual questions about people, places, history and general knowledge. "
+            "Include the Wikipedia source URL in your final response when using this tool. "
             "If a query requires multiple tools, execute all relevant tools. "
             "Do not answer using your own knowledge when a relevant tool is available. "
             "Generate the final response using the tool results."
