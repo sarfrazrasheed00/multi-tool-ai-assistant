@@ -1,4 +1,5 @@
 from app.services.llm_service import generate_response, generate_tool_response
+from app.schemas.query import QueryRequest, QueryResponse
 
 from fastapi import APIRouter
 
@@ -18,3 +19,7 @@ def test_llm():
 @router.get("/test-tool")
 def test_tool(query: str):
     return generate_tool_response(query)
+
+@router.post("/query", response_model=QueryResponse)
+def process_query(request: QueryRequest):
+    return generate_tool_response(request.query)
