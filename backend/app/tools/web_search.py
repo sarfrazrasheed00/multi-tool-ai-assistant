@@ -33,4 +33,7 @@ def search_web(query: str) -> list:
             "url": result["url"]
         })
 
+    if not results:
+        raise ValueError("No search results found.")
+
     return results

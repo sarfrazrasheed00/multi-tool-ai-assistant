@@ -16,4 +16,4 @@ def get_date_time(timezone: str) -> str:
         )
 
     except ZoneInfoNotFoundError:
-        return "Invalid or unsupported timezone."
+        raise ValueError("Invalid or unsupported timezone.")

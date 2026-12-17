@@ -26,6 +26,14 @@ def generate_response(query: str):
     return response.content
 def generate_tool_response(query: str):
 
+    if not query.strip():
+        return {
+            "query": query,
+            "response": "Please enter a valid query.",
+            "toolsUsed": [],
+            "status": "error"
+        }
+
     messages = [
         SystemMessage(content=(
             "You are a tool-based AI assistant. "
@@ -54,7 +62,18 @@ def generate_tool_response(query: str):
 
     for _ in range(5):
 
-        response = llm_with_tools.invoke(messages)
+        try:
+            response = llm_with_tools.invoke(messages)
+
+        except Exception as e:
+            print("LLM Error:", type(e).__name__)
+
+            return {
+                "query": query,
+                "response": "AI service is temporarily unavailable. Please try again.",
+                "toolsUsed": tools_used,
+                "status": "error"
+            }
 
         messages.append(response)
 
@@ -79,14 +98,25 @@ def generate_tool_response(query: str):
 
             tool_name = tool_call["name"]
 
-            selected_tool = tools_by_name[tool_name]
+            try:
+                selected_tool = tools_by_name[tool_name]
 
-            tool_result = selected_tool.invoke(tool_call)
+                tool_result = selected_tool.invoke(tool_call)
 
-            messages.append(tool_result)
+                messages.append(tool_result)
 
-            if tool_name not in tools_used:
-                tools_used.append(tool_name)
+                if tool_name not in tools_used:
+                    tools_used.append(tool_name)
+
+            except Exception as e:
+                print(f"Tool Error ({tool_name}):", type(e).__name__)
+
+                return {
+                    "query": query,
+                    "response": f"Unable to execute {tool_name}. Please check your input or try again.",
+                    "toolsUsed": tools_used,
+                    "status": "error"
+                }
 
     return {
         "query": query,

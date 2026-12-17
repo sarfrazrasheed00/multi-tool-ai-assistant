@@ -22,12 +22,12 @@ def convert_currency(
     data = response.json()
 
     if data.get("result") != "success":
-        return {"error": "Unable to fetch exchange rates."}
+        raise ValueError("Unable to fetch exchange rates.")
 
     rate = data["rates"].get(to_currency)
 
     if rate is None:
-        return {"error": "Unsupported currency."}
+        raise ValueError("Unsupported currency.")
 
     converted_amount = amount * rate
 

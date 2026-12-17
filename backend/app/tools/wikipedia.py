@@ -32,7 +32,7 @@ def search_wikipedia(query: str) -> dict:
     pages = data.get("query", {}).get("pages", [])
 
     if not pages:
-        return {"error": "No Wikipedia article found."}
+        raise ValueError("No Wikipedia article found.")
 
     page = pages[0]
 

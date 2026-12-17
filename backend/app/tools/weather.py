@@ -16,7 +16,7 @@ def get_weather(city: str) -> dict:
     geo_data = geo_response.json()
 
     if not geo_data.get("results"):
-        return {"error": "City not found."}
+        raise ValueError("City not found.")
 
     location = geo_data["results"][0]
 
